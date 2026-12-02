@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>WELIA · test script universale</title>
+<style>
+  :root { color-scheme: light dark; --b: #8884; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; }
+  .muted { opacity: .7; font-size: .875rem; }
+  #booking { border: 1px solid var(--b); border-radius: 10px; overflow: hidden; }
+  pre { font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; border: 1px solid var(--b); border-radius: 8px; padding: 8px; min-height: 48px; max-height: 320px; overflow: auto; }
+  .compact header, .compact h2, .compact pre { display: none; }
+  .compact main { padding: 0; }
+  .compact #booking { border: 0; border-radius: 0; }
+</style>
+</head>
+<body>
+<script>if (/[?&]c=1(&|$)/.test(location.search)) document.body.classList.add('compact');</script>
+<header>
+  <h1>WELIA · test dello script universale (welia-embed.js)</h1>
+  <div class="muted">Pagina di test interna su github.io, sito diverso da booking.dogeholding.it. Il booking è inserito con lo snippet generato dal backend; sotto compaiono gli eventi ricevuti nel <code>dataLayer</code>.</div>
+</header>
+<main>
+  <div id="booking"></div>
+  <h2>dataLayer (eventi WELIA)</h2>
+  <pre id="datalayer">Nessun evento.</pre>
+  <h2>Altezza dell'iframe</h2>
+  <pre id="height">—</pre>
+</main>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var tenant = /^[a-z0-9-]{1,29}$/.test(params.get('t') || '') ? params.get('t') : 'welia-lab';
+  var container = document.createElement('div');
+  container.setAttribute('data-welia-booking', '');
+  container.setAttribute('data-welia-tenant', tenant);
+  container.setAttribute('data-welia-service', params.get('service') || '1');
+  container.setAttribute('data-welia-provider', params.get('provider') || '2');
+  container.setAttribute('data-welia-language', params.get('lang') || 'italian');
+  document.getElementById('booking').appendChild(container);
+
+  var out = document.getElementById('datalayer');
+  var count = 0;
+  window.dataLayer = window.dataLayer || [];
+  var push = window.dataLayer.push.bind(window.dataLayer);
+  window.dataLayer.push = function (entry) {
+    if (entry && typeof entry.event === 'string' && entry.event.indexOf('welia_') === 0) {
+      count += 1;
+      if (count === 1) { out.textContent = ''; }
+      out.textContent += new Date().toLocaleTimeString() + ' ' + JSON.stringify(entry) + '\n';
+    }
+    return push(entry);
+  };
+
+  var heightOut = document.getElementById('height');
+  new MutationObserver(function () {
+    var iframe = container.querySelector('iframe');
+    if (iframe) { heightOut.textContent = iframe.style.height; }
+  }).observe(container, { attributes: true, subtree: true, childList: true });
+
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://booking.dogeholding.it/' + tenant + '/assets/js/welia-embed.js?v=1';
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>
