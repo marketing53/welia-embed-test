@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>WELIA · test script universale</title>
+<!-- Google Tag Manager di test (GTM-TLXJH7TW), come sulla landing di un cliente. ?nogtm=1 lo esclude (test automatici). -->
+<script>
+if (!/[?&]nogtm=1(&|$)/.test(location.search)) {
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TLXJH7TW');
+}
+</script>
 <style>
   :root { color-scheme: light dark; --b: #8884; }
   * { box-sizing: border-box; }
@@ -24,7 +30,7 @@
 <script>if (/[?&]c=1(&|$)/.test(location.search)) document.body.classList.add('compact');</script>
 <header>
   <h1>WELIA · test dello script universale (welia-embed.js)</h1>
-  <div class="muted">Pagina di test interna su github.io, sito diverso da booking.dogeholding.it. Il booking è inserito con lo snippet generato dal backend; sotto compaiono gli eventi ricevuti nel <code>dataLayer</code>.</div>
+  <div class="muted">Pagina di test interna su github.io, sito diverso da booking.dogeholding.it. Il booking è inserito con lo snippet generato dal backend; sotto compaiono gli eventi ricevuti nel <code>dataLayer</code>. La pagina carica il GTM di test <code>GTM-TLXJH7TW</code> (escluso con <code>?nogtm=1</code>).</div>
 </header>
 <main>
   <div id="booking"></div>
