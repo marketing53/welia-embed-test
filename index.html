@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>WELIA · test iframe cross-domain</title>
+<style>
+  :root { color-scheme: light dark; --b: #8884; --accent: #2f7d5b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .muted { opacity: .7; font-size: .875rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { font: inherit; padding: 8px 12px; border: 1px solid var(--b); border-radius: 8px; background: transparent; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  section.frame { border: 1px solid var(--b); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+  section.frame h2 { font-size: 1rem; margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--b); }
+  section.frame code { font-size: .8rem; word-break: break-all; }
+  iframe { display: block; width: 100%; height: 900px; border: 0; }
+  ol { padding-left: 20px; margin: 8px 0; }
+  #log { font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; border: 1px solid var(--b); border-radius: 8px; padding: 8px; min-height: 48px; max-height: 260px; overflow: auto; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; font-size: .875rem; }
+  dt { opacity: .7; } dd { margin: 0; word-break: break-all; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>WELIA · test booking in iframe cross-domain</h1>
+  <div class="muted">Pagina di test interna. Questa pagina è su <strong>github.io</strong>, un sito diverso da booking.dogeholding.it: per il browser il booking qui sotto è contenuto di terze parti.</div>
+  <dl>
+    <dt>Pagina</dt><dd id="i-origin"></dd>
+    <dt>Browser</dt><dd id="i-ua"></dd>
+  </dl>
+  <div class="bar">
+    <button type="button" data-show="a" aria-pressed="true">A · welia-lab (EA 1.6.1)</button>
+    <button type="button" data-show="b" aria-pressed="false">B · controllo nf-prova (EA 1.6.0)</button>
+    <button type="button" id="copy">Copia dati browser</button>
+  </div>
+  <details>
+    <summary>Come fare il test</summary>
+    <ol>
+      <li>Non cambiare le impostazioni privacy del browser.</li>
+      <li>Nel riquadro scegli data e orario, poi inserisci nome <strong>PROVA</strong> e un tuo indirizzo email.</li>
+      <li>Conferma. Atteso su A: pagina di conferma dentro il riquadro ed email ricevuta.</li>
+      <li>Su B (1.6.0) con Safari o Chrome Incognito ci aspettiamo invece un errore: serve a confermare che il test riproduce il problema.</li>
+      <li>Annota browser, esito ed eventuale messaggio di errore; il pulsante «Copia dati browser» copia la riga del browser.</li>
+    </ol>
+  </details>
+</header>
+<main>
+  <section class="frame" id="frame-a">
+    <h2>A · <code id="src-a"></code></h2>
+    <iframe id="iframe-a" title="Prenotazione WELIA, tenant di prova con Easy!Appointments 1.6.1"></iframe>
+  </section>
+  <section class="frame" id="frame-b" hidden>
+    <h2>B · <code id="src-b"></code></h2>
+    <iframe id="iframe-b" title="Prenotazione WELIA, tenant di controllo con Easy!Appointments 1.6.0" loading="lazy"></iframe>
+  </section>
+  <h2 style="font-size:1rem">Messaggi postMessage ricevuti dal booking</h2>
+  <div id="log" aria-live="polite">Nessun messaggio.</div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var BOOKING_ORIGIN = 'https://booking.dogeholding.it';
+  var params = new URLSearchParams(location.search);
+  var slugRe = /^[a-z0-9-]{1,29}$/;
+
+  function buildSrc(slug, query) {
+    if (!slugRe.test(slug)) { slug = 'welia-lab'; }
+    var q = new URLSearchParams(query || '');
+    var qs = q.toString();
+    return BOOKING_ORIGIN + '/' + slug + '/index.php/' + (qs ? '?' + qs : '');
+  }
+
+  var srcA = buildSrc(params.get('a') || 'welia-lab', params.get('aq') || '');
+  var srcB = buildSrc(params.get('b') || 'nf-prova', params.get('bq') !== null ? params.get('bq') : 'service=1&provider=2');
+
+  document.getElementById('i-origin').textContent = location.origin;
+  document.getElementById('i-ua').textContent = navigator.userAgent;
+  document.getElementById('src-a').textContent = srcA;
+  document.getElementById('src-b').textContent = srcB;
+  document.getElementById('iframe-a').src = srcA;
+
+  var frames = { a: document.getElementById('frame-a'), b: document.getElementById('frame-b') };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-show]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-show');
+      Object.keys(frames).forEach(function (k) {
+        frames[k].hidden = k !== key;
+      });
+      if (key === 'b' && !document.getElementById('iframe-b').src) {
+        document.getElementById('iframe-b').src = srcB;
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-show]'), function (b) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+    });
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = new Date().toISOString() + '\t' + navigator.userAgent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function () { alert('Copiato'); }, function () { prompt('Copia:', text); });
+    } else {
+      prompt('Copia:', text);
+    }
+  });
+
+  var log = document.getElementById('log');
+  var count = 0;
+  window.dataLayer = window.dataLayer || [];
+  window.addEventListener('message', function (event) {
+    if (event.origin !== BOOKING_ORIGIN) { return; }
+    var which = event.source === document.getElementById('iframe-a').contentWindow ? 'A'
+      : event.source === document.getElementById('iframe-b').contentWindow ? 'B' : '?';
+    var body;
+    try { body = JSON.stringify(event.data); } catch (e) { body = String(event.data); }
+    if (body && body.length > 500) { body = body.slice(0, 500) + '…'; }
+    count += 1;
+    if (count === 1) { log.textContent = ''; }
+    log.textContent += new Date().toLocaleTimeString() + ' [' + which + '] ' + body + '\n';
+    window.dataLayer.push({ event: 'welia_test_message', welia_frame: which });
+  });
+})();
+</script>
+</body>
+</html>
