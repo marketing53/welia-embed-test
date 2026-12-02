@@ -24,9 +24,14 @@
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; font-size: .875rem; }
   dt { opacity: .7; } dd { margin: 0; word-break: break-all; }
   [hidden] { display: none !important; }
+  /* ?c=1: solo il booking, per prove rapide su dispositivi reali */
+  .compact header, .compact section.frame h2 { display: none; }
+  .compact main { padding: 0; }
+  .compact section.frame { margin: 0; border: 0; border-radius: 0; }
 </style>
 </head>
 <body>
+<script>if (/[?&]c=1(&|$)/.test(location.search)) document.body.classList.add('compact');</script>
 <header>
   <h1>WELIA · test booking in iframe cross-domain</h1>
   <div class="muted">Pagina di test interna. Questa pagina è su <strong>github.io</strong>, un sito diverso da booking.dogeholding.it: per il browser il booking qui sotto è contenuto di terze parti.</div>
