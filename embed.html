@@ -36,6 +36,8 @@ if (!/[?&]nogtm=1(&|$)/.test(location.search)) {
   <div id="booking"></div>
   <h2>dataLayer (eventi WELIA)</h2>
   <pre id="datalayer">Nessun evento.</pre>
+  <h2>Tag GTM di prova (HTML personalizzato che scrive in window.weliaGtmTest)</h2>
+  <pre id="gtmtest">Nessun tag di prova attivato.</pre>
   <h2>Altezza dell'iframe</h2>
   <pre id="height">—</pre>
 </main>
@@ -64,6 +66,17 @@ if (!/[?&]nogtm=1(&|$)/.test(location.search)) {
     }
     return push(entry);
   };
+
+  // Il tag di prova in GTM fa window.weliaGtmTest.push(transaction_id): qui si mostra quando succede.
+  var gtmOut = document.getElementById('gtmtest');
+  var gtmShown = 0;
+  window.setInterval(function () {
+    var hits = window.weliaGtmTest || [];
+    if (hits.length !== gtmShown) {
+      gtmShown = hits.length;
+      gtmOut.textContent = hits.map(function (tid, i) { return 'Tag attivato #' + (i + 1) + ' - transaction_id: ' + tid; }).join('\n');
+    }
+  }, 500);
 
   var heightOut = document.getElementById('height');
   new MutationObserver(function () {
